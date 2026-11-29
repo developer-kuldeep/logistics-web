@@ -1,0 +1,208 @@
+.sidenav-container {
+  height: 100dvh;
+  background: var(--bg-page);
+}
+
+.sidenav {
+  width: 248px;
+  --mat-sidenav-container-background-color: var(--navy-900);
+  --mat-sidenav-container-text-color: #f8fafc;
+  --mat-sidenav-container-shape: 0px;
+  --mat-sidenav-container-divider-color: transparent;
+  background: var(--navy-900);
+  color: #f8fafc;
+  border-right: none;
+}
+
+:host ::ng-deep .sidenav .mat-drawer-inner-container {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  padding: 1.1rem 0.75rem;
+  box-sizing: border-box;
+  overflow-x: hidden;
+  overflow-y: auto;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0 0.5rem 1.05rem;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+  margin-bottom: 0.75rem;
+  flex-shrink: 0;
+}
+
+.brand-mark {
+  width: 38px;
+  height: 38px;
+  border-radius: 10px;
+  background: linear-gradient(135deg, #2563eb, #38bdf8);
+  color: #ffffff;
+  font-weight: 800;
+  font-size: 0.95rem;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+
+.brand-name {
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: #ffffff;
+  line-height: 1.2;
+}
+
+.brand-sub {
+  font-size: 0.75rem;
+  color: #94a3b8;
+}
+
+.nav-list {
+  flex: 1 1 auto;
+  --mat-list-list-item-label-text-color: #e2e8f0;
+  --mat-list-list-item-hover-label-text-color: #ffffff;
+  --mat-list-list-item-focus-label-text-color: #ffffff;
+  --mat-list-list-item-leading-icon-color: #94a3b8;
+  --mat-list-list-item-hover-leading-icon-color: #ffffff;
+  --mat-list-list-item-focus-leading-icon-color: #ffffff;
+  --mat-list-list-item-container-shape: 8px;
+}
+
+:host ::ng-deep .nav-list .mat-mdc-list-item {
+  border-radius: 8px;
+  margin-bottom: 0.25rem;
+}
+
+:host ::ng-deep .nav-list .mat-mdc-list-item .mdc-list-item__primary-text {
+  color: #e2e8f0 !important;
+  font-weight: 500;
+}
+
+:host ::ng-deep .nav-list .mat-mdc-list-item .mat-icon {
+  color: #94a3b8 !important;
+}
+
+:host ::ng-deep .nav-list .mat-mdc-list-item:hover {
+  background: rgba(255, 255, 255, 0.09);
+}
+
+:host ::ng-deep .nav-list .mat-mdc-list-item:hover .mdc-list-item__primary-text,
+:host ::ng-deep .nav-list .mat-mdc-list-item:hover .mat-icon {
+  color: #ffffff !important;
+}
+
+:host ::ng-deep .nav-list .mat-mdc-list-item.active-link {
+  background: var(--primary) !important;
+}
+
+:host ::ng-deep .nav-list .mat-mdc-list-item.active-link .mdc-list-item__primary-text,
+:host ::ng-deep .nav-list .mat-mdc-list-item.active-link .mat-icon {
+  color: #ffffff !important;
+  font-weight: 600;
+}
+
+.nav-pill {
+  display: inline-block;
+  margin-left: 0.45rem;
+  background: rgba(255, 255, 255, 0.22);
+  color: #ffffff;
+  font-size: 0.72rem;
+  font-weight: 700;
+  padding: 0.05rem 0.45rem;
+  border-radius: 9999px;
+}
+
+.sidebar-footer {
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+  padding-top: 0.9rem;
+  margin-top: 0.75rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.7rem;
+  flex-shrink: 0;
+}
+
+.user-card {
+  background: rgba(255, 255, 255, 0.06);
+  border-radius: 8px;
+  padding: 0.65rem 0.75rem;
+}
+
+.user-email {
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: #f8fafc;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.user-badges {
+  display: flex;
+  gap: 0.4rem;
+  margin-top: 0.4rem;
+}
+
+.role-chip,
+.access-chip {
+  font-size: 0.68rem;
+  font-weight: 700;
+  padding: 0.12rem 0.45rem;
+  border-radius: 4px;
+  letter-spacing: 0.04em;
+}
+
+.role-chip {
+  background: rgba(37, 99, 235, 0.35);
+  color: #bfdbfe;
+}
+
+.access-chip {
+  background: rgba(245, 158, 11, 0.25);
+  color: #fde68a;
+}
+
+.logout-btn {
+  width: 100%;
+  color: #f1f5f9 !important;
+  border-color: rgba(255, 255, 255, 0.24) !important;
+}
+
+.topbar {
+  --mat-toolbar-container-background-color: var(--surface);
+  --mat-toolbar-container-text-color: var(--text-main);
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  gap: 0.5rem;
+}
+
+.topbar-title {
+  font-size: 0.96rem;
+  font-weight: 600;
+  color: var(--text-secondary);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.spacer {
+  flex: 1 1 auto;
+}
+
+.content-area {
+  padding: 1.5rem;
+  max-width: 1280px;
+  width: 100%;
+  margin: 0 auto;
+}
+
+@media (max-width: 860px) {
+  .content-area {
+    padding: 1rem;
+  }
+}

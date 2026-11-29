@@ -1,0 +1,101 @@
+<mat-sidenav-container class="sidenav-container">
+  <mat-sidenav
+    #drawer
+    class="sidenav"
+    [mode]="isMobile() ? 'over' : 'side'"
+    [opened]="!isMobile()"
+  >
+    <div class="brand">
+      <div class="brand-mark"><mat-icon>local_shipping</mat-icon></div>
+      <div>
+        <div class="brand-name">NLD Logistics</div>
+        <div class="brand-sub">Order & Inventory</div>
+      </div>
+    </div>
+
+    <mat-nav-list class="nav-list" (click)="closeOnMobile(drawer)">
+      <a mat-list-item routerLink="/dashboard" routerLinkActive="active-link">
+        <mat-icon matListItemIcon>dashboard</mat-icon>
+        <span matListItemTitle>Dashboard</span>
+      </a>
+      <a mat-list-item routerLink="/products" routerLinkActive="active-link">
+        <mat-icon matListItemIcon>inventory_2</mat-icon>
+        <span matListItemTitle>Products</span>
+      </a>
+      @if (auth.canCreateOrder()) {
+        <a mat-list-item routerLink="/cart" routerLinkActive="active-link">
+          <mat-icon matListItemIcon>shopping_cart</mat-icon>
+          <span matListItemTitle>
+            Shopping Cart
+            @if (cart.itemCount() > 0) {
+              <span class="nav-pill">{{ cart.itemCount() }}</span>
+            }
+          </span>
+        </a>
+      }
+      <a mat-list-item routerLink="/orders" routerLinkActive="active-link">
+        <mat-icon matListItemIcon>local_shipping</mat-icon>
+        <span matListItemTitle>Orders</span>
+      </a>
+      @if (auth.isAdmin()) {
+        <a mat-list-item routerLink="/admin/users" routerLinkActive="active-link">
+          <mat-icon matListItemIcon>manage_accounts</mat-icon>
+          <span matListItemTitle>User Access</span>
+        </a>
+      }
+    </mat-nav-list>
+
+    <div class="sidebar-footer">
+      @if (auth.user(); as currentUser) {
+        <div class="user-card">
+          <div class="user-email" [title]="currentUser.email">
+            {{ currentUser.email }}
+          </div>
+          <div class="user-badges">
+            <span class="role-chip">{{ currentUser.role }}</span>
+            @if (currentUser.access) {
+              <span class="access-chip">{{ currentUser.access }}</span>
+            }
+          </div>
+        </div>
+      }
+      <button mat-stroked-button class="logout-btn" (click)="logout()">
+        <mat-icon>logout</mat-icon>
+        Sign Out
+      </button>
+    </div>
+  </mat-sidenav>
+
+  <mat-sidenav-content class="main-column">
+    <mat-toolbar class="topbar">
+      @if (isMobile()) {
+        <button
+          mat-icon-button
+          aria-label="Toggle navigation"
+          (click)="drawer.toggle()"
+        >
+          <mat-icon>menu</mat-icon>
+        </button>
+      }
+      <span class="topbar-title">Logistics Order & Inventory Portal</span>
+      <span class="spacer"></span>
+      @if (auth.canCreateOrder()) {
+        <a
+          mat-stroked-button
+          routerLink="/cart"
+          [matBadge]="cart.itemCount() > 0 ? cart.itemCount() : null"
+          matBadgeColor="primary"
+        >
+          <mat-icon>shopping_cart</mat-icon>
+          Cart
+        </a>
+      } @else {
+        <span class="badge badge-neutral">Read-Only (VIEW)</span>
+      }
+    </mat-toolbar>
+
+    <main class="content-area">
+      <router-outlet />
+    </main>
+  </mat-sidenav-content>
+</mat-sidenav-container>
