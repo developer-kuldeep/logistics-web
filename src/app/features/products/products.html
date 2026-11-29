@@ -1,0 +1,157 @@
+<div class="page-header">
+  <div>
+    <h1 class="page-title">Product Catalog</h1>
+    <p class="page-subtitle">
+      Real-time inventory availability and SKU pricing.
+    </p>
+  </div>
+  <div class="header-actions">
+    @if (auth.canCreateOrder()) {
+      <a mat-stroked-button routerLink="/cart">
+        <mat-icon>shopping_cart</mat-icon>
+        Go to Cart ({{ cart.itemCount() }})
+      </a>
+    }
+    @if (auth.isAdmin()) {
+      <button mat-flat-button color="primary" type="button" (click)="openProductDialog()">
+        <mat-icon>add</mat-icon>
+        New Product
+      </button>
+    }
+  </div>
+</div>
+
+@if (!auth.canCreateOrder()) {
+  <div class="alert alert-info">
+    You are signed in with <strong>VIEW</strong> access. Adding items to cart and
+    placing orders is disabled.
+  </div>
+}
+
+<mat-card>
+  <div class="toolbar">
+    <mat-form-field appearance="outline" class="search-field" subscriptSizing="dynamic">
+      <mat-icon matPrefix>search</mat-icon>
+      <input
+        matInput
+        type="search"
+        placeholder="Search automatically by product name or SKU..."
+        [formControl]="searchControl"
+        aria-label="Search products"
+      />
+    </mat-form-field>
+
+    <div class="toolbar-meta">
+      @if (refreshing()) {
+        <mat-spinner diameter="18" />
+      }
+      <span>{{ pagination().total }} product(s) found</span>
+    </div>
+  </div>
+
+  @if (errorMessage()) {
+    <div class="card-pad">
+      <div class="alert alert-error">{{ errorMessage() }}</div>
+    </div>
+  }
+
+  @if (initialLoading()) {
+    <div class="loading-state">
+      <mat-spinner diameter="28" />
+      <span>Loading inventory...</span>
+    </div>
+  } @else {
+    <div class="table-responsive" [class.is-refreshing]="refreshing()">
+      <table class="data-table responsive-cards">
+        <thead>
+          <tr>
+            <th>SKU</th>
+            <th>Product Name</th>
+            <th>Unit Price</th>
+            <th>Stock Qty</th>
+            <th>Availability</th>
+            @if (auth.canCreateOrder() || auth.isAdmin()) {
+              <th>Actions</th>
+            }
+          </tr>
+        </thead>
+        <tbody>
+          @for (product of products(); track product.id) {
+            <tr>
+              <td data-label="SKU"><code class="sku-code">{{ product.sku }}</code></td>
+              <td data-label="Product"><strong>{{ product.name }}</strong></td>
+              <td data-label="Price">{{ product.price | currency }}</td>
+              <td data-label="Stock">{{ product.stock_qty }}</td>
+              <td data-label="Status">
+                @if (product.stock_qty === 0) {
+                  <span class="badge badge-danger">Out of Stock</span>
+                } @else if (product.stock_qty <= 15) {
+                  <span class="badge badge-pending">Low Stock</span>
+                } @else {
+                  <span class="badge badge-success">In Stock</span>
+                }
+              </td>
+              @if (auth.canCreateOrder() || auth.isAdmin()) {
+                <td data-label="Actions">
+                  <div class="action-row">
+                    @if (auth.canCreateOrder()) {
+                      <input
+                        type="number"
+                        class="qty-input"
+                        min="1"
+                        step="1"
+                        [max]="product.stock_qty || 1"
+                        [disabled]="product.stock_qty === 0"
+                        [value]="getSelectedQty(product.id)"
+                        (keydown)="blockInvalidKey($event)"
+                        (input)="onQtyChange(product.id, $event, product.stock_qty)"
+                        (blur)="onQtyChange(product.id, $event, product.stock_qty)"
+                        aria-label="Quantity"
+                      />
+                      <button
+                        mat-flat-button
+                        color="primary"
+                        type="button"
+                        [disabled]="product.stock_qty === 0"
+                        (click)="addToCart(product)"
+                      >
+                        Add to Cart
+                      </button>
+                    }
+                    @if (auth.isAdmin()) {
+                      <button
+                        mat-stroked-button
+                        type="button"
+                        (click)="openProductDialog(product)"
+                      >
+                        Edit
+                      </button>
+                    }
+                  </div>
+                </td>
+              }
+            </tr>
+          } @empty {
+            <tr>
+              <td
+                [attr.colspan]="auth.canCreateOrder() || auth.isAdmin() ? 6 : 5"
+                class="empty-cell"
+              >
+                No products matched your search.
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+
+    <mat-paginator
+      [length]="pagination().total"
+      [pageIndex]="pagination().page - 1"
+      [pageSize]="pagination().limit"
+      [pageSizeOptions]="[5, 8, 10, 25]"
+      showFirstLastButtons
+      (page)="onPageChange($event)"
+    />
+  }
+</mat-card>

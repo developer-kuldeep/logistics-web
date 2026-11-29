@@ -1,0 +1,165 @@
+<div class="page-header">
+  <div>
+    <h1 class="page-title">Operations Dashboard</h1>
+    <p class="page-subtitle">
+      Signed in as <strong>{{ auth.user()?.email }}</strong>
+      ({{ auth.user()?.role }}
+      @if (auth.user()?.access) {
+        · {{ auth.user()?.access }} access
+      })
+    </p>
+  </div>
+  <div class="header-actions">
+    <button mat-stroked-button type="button" [disabled]="loading()" (click)="refresh()">
+      <mat-icon>refresh</mat-icon>
+      Refresh
+    </button>
+    <a mat-flat-button color="primary" routerLink="/products">
+      <mat-icon>inventory_2</mat-icon>
+      Browse Products
+    </a>
+    @if (auth.canCreateOrder()) {
+      <a mat-stroked-button routerLink="/cart">
+        <mat-icon>shopping_cart</mat-icon>
+        View Cart ({{ cart.itemCount() }})
+      </a>
+    }
+  </div>
+</div>
+
+@if (errorMessage()) {
+  <div class="alert alert-error">{{ errorMessage() }}</div>
+}
+
+@if (!auth.canCreateOrder()) {
+  <div class="alert alert-warning">
+    Your account has <strong>VIEW</strong> access. You can browse inventory and view
+    your orders, while order creation and cancellation are disabled.
+  </div>
+}
+
+@if (initialLoading()) {
+  <mat-card class="loading-state">
+    <mat-spinner diameter="28" />
+    <span>Loading logistics metrics...</span>
+  </mat-card>
+} @else {
+  <div class="stats-grid" [class.is-refreshing]="refreshing()">
+    <mat-card class="stat-card">
+      <div class="stat-label">Catalog SKUs</div>
+      <div class="stat-value">{{ totalProducts() }}</div>
+      <a routerLink="/products" class="stat-link">View inventory →</a>
+    </mat-card>
+
+    <mat-card class="stat-card">
+      <div class="stat-label">{{ auth.isAdmin() ? 'Total Orders' : 'Your Orders' }}</div>
+      <div class="stat-value">{{ totalOrders() }}</div>
+      <a routerLink="/orders" class="stat-link">Manage orders →</a>
+    </mat-card>
+
+    <mat-card class="stat-card">
+      <div class="stat-label">Cart Items</div>
+      <div class="stat-value">{{ cart.itemCount() }}</div>
+      @if (auth.canCreateOrder()) {
+        <a routerLink="/cart" class="stat-link">
+          Total: {{ cart.totalAmount() | currency }} →
+        </a>
+      } @else {
+        <span class="stat-muted">CREATE access required</span>
+      }
+    </mat-card>
+
+    <mat-card class="stat-card">
+      <div class="stat-label">Low Stock Alerts (≤ 15)</div>
+      <div class="stat-value">{{ lowStockProducts().length }}</div>
+      <a routerLink="/products" class="stat-link">Inspect stock →</a>
+    </mat-card>
+  </div>
+
+  @defer (on idle) {
+    <div class="panels-grid" [class.is-refreshing]="refreshing()">
+      <mat-card>
+        <div class="panel-header">
+          <h2>Recent Orders</h2>
+          <a routerLink="/orders">View all</a>
+        </div>
+        <div class="table-responsive">
+          <table class="data-table responsive-cards">
+            <thead>
+              <tr>
+                <th>Order #</th>
+                <th>Status</th>
+                <th>Items</th>
+                <th>Total</th>
+                <th>Date</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (order of recentOrders(); track order.id) {
+                <tr>
+                  <td data-label="Order #"><strong>{{ order.order_number }}</strong></td>
+                  <td data-label="Status">
+                    <app-order-status-badge [status]="order.status" />
+                  </td>
+                  <td data-label="Items">{{ order.item_count }}</td>
+                  <td data-label="Total">{{ order.total_amount | currency }}</td>
+                  <td data-label="Date">{{ order.created_at | date: 'mediumDate' }}</td>
+                </tr>
+              } @empty {
+                <tr>
+                  <td colspan="5" class="empty-cell">No orders placed yet.</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      </mat-card>
+
+      <mat-card>
+        <div class="panel-header">
+          <h2>Low Stock Watchlist</h2>
+          <a routerLink="/products">Catalog</a>
+        </div>
+        <div class="table-responsive">
+          <table class="data-table responsive-cards">
+            <thead>
+              <tr>
+                <th>SKU</th>
+                <th>Product</th>
+                <th>Stock</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (product of lowStockProducts(); track product.id) {
+                <tr>
+                  <td data-label="SKU"><code class="sku-code">{{ product.sku }}</code></td>
+                  <td data-label="Product">{{ product.name }}</td>
+                  <td data-label="Stock">
+                    <span
+                      class="badge"
+                      [class.badge-danger]="product.stock_qty === 0"
+                      [class.badge-pending]="product.stock_qty > 0"
+                    >
+                      {{ product.stock_qty }} units
+                    </span>
+                  </td>
+                </tr>
+              } @empty {
+                <tr>
+                  <td colspan="3" class="empty-cell">
+                    All visible SKUs are well-stocked.
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      </mat-card>
+    </div>
+  } @placeholder {
+    <div class="panels-grid">
+      <mat-card><div class="loading-state"><div class="skeleton-line full-width"></div></div></mat-card>
+      <mat-card><div class="loading-state"><div class="skeleton-line full-width"></div></div></mat-card>
+    </div>
+  }
+}
