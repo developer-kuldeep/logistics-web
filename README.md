@@ -1,59 +1,38 @@
-# LogisticsWeb
+# Logistics Web
 
-This project was generated using [Angular CLI](https://github.com/angular/angular-cli) version 22.3.0.
+Angular 22 frontend for managing warehouse products, shopping cart, and orders. Built with Angular Material, Angular CDK, Reactive Forms, Signals, and RxJS.
 
-## Development server
+Backend API is in the sibling `logistics-api` repository.
 
-To start a local development server, run:
+## Structure
 
-```bash
-ng serve
-```
+- `src/app/core/guards` - route guards for auth, `CREATE` access, and `ADMIN` routes
+- `src/app/core/interceptors` - attaches JWT Bearer token and handles `401` session expiry
+- `src/app/core/services` - API services (`auth`, `product`, `order`, `user`, `cart`, `toast`) with query caching
+- `src/app/features/auth` - login and registration forms
+- `src/app/features/dashboard` - inventory and recent order summary
+- `src/app/features/products` - debounced real-time search, pagination, add to cart, and admin product dialog
+- `src/app/features/cart` - cart quantity updates, totals, and order placement
+- `src/app/features/orders` - order list with status and date range filters, line-item details, and cancellation
+- `src/app/features/admin-users` - toggle `VIEW` / `CREATE` access for `USER` accounts
+- `src/app/layout/shell` - responsive navigation drawer using `MatSidenav` and CDK `BreakpointObserver`
 
-Once the server is running, open your browser and navigate to `http://localhost:4200/`. The application will automatically reload whenever you modify any of the source files.
+## Setup and Run
 
-## Code scaffolding
+1. Start `logistics-api` first so the API is running on `http://localhost:4000` (configured in `src/app/core/config/api.config.ts`).
 
-Angular CLI includes powerful code scaffolding tools. To generate a new component, run:
+2. Install dependencies:
+   ```bash
+   npm install
+   ```
 
-```bash
-ng generate component component-name
-```
+3. Start the dev server (`http://localhost:4200`):
+   ```bash
+   npm start
+   ```
 
-For a complete list of available schematics (such as `components`, `directives`, or `pipes`), run:
-
-```bash
-ng generate --help
-```
-
-## Building
-
-To build the project run:
-
-```bash
-ng build
-```
-
-This will compile your project and store the build artifacts in the `dist/` directory. By default, the production build optimizes your application for performance and speed.
-
-## Running unit tests
-
-To execute unit tests with the [Vitest](https://vitest.dev/) test runner, use the following command:
-
-```bash
-ng test
-```
-
-## Running end-to-end tests
-
-For end-to-end (e2e) testing, run:
-
-```bash
-ng e2e
-```
-
-Angular CLI does not come with an end-to-end testing framework by default. You can choose one that suits your needs.
-
-## Additional Resources
-
-For more information on using the Angular CLI, including detailed command references, visit the [Angular CLI Overview and Command Reference](https://angular.dev/tools/cli) page.
+4. Build and run unit tests:
+   ```bash
+   npm run build
+   npm test -- --watch=false
+   ```
