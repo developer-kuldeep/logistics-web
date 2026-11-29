@@ -1,0 +1,220 @@
+<div class="page-header">
+  <div>
+    <h1 class="page-title">Orders</h1>
+    <p class="page-subtitle">
+      @if (auth.isAdmin()) {
+        Monitor all warehouse orders, confirm pending shipments, or cancel eligible orders.
+      } @else {
+        Track your orders, inspect line items, and cancel eligible shipments.
+      }
+    </p>
+  </div>
+  @if (auth.canCreateOrder()) {
+    <a mat-flat-button color="primary" routerLink="/products">
+      <mat-icon>add</mat-icon>
+      New Order
+    </a>
+  }
+</div>
+
+<mat-card>
+  <form class="filters-bar" [formGroup]="filterForm">
+    <mat-form-field appearance="outline" class="filter-field" subscriptSizing="dynamic">
+      <mat-label>Status</mat-label>
+      <mat-select formControlName="status">
+        <mat-option value="">All Statuses</mat-option>
+        <mat-option value="PENDING">PENDING</mat-option>
+        <mat-option value="CONFIRMED">CONFIRMED</mat-option>
+        <mat-option value="CANCELLED">CANCELLED</mat-option>
+      </mat-select>
+    </mat-form-field>
+
+    <mat-form-field appearance="outline" class="filter-field" subscriptSizing="dynamic">
+      <mat-label>From Date</mat-label>
+      <input
+        matInput
+        [matDatepicker]="fromPicker"
+        [max]="filterForm.controls.to.value"
+        formControlName="from"
+        (click)="fromPicker.open()"
+        placeholder="Choose start date"
+        readonly
+      />
+      <mat-datepicker-toggle matIconSuffix [for]="fromPicker" />
+      <mat-datepicker #fromPicker />
+    </mat-form-field>
+
+    <mat-form-field appearance="outline" class="filter-field" subscriptSizing="dynamic">
+      <mat-label>To Date</mat-label>
+      <input
+        matInput
+        [matDatepicker]="toPicker"
+        [min]="filterForm.controls.from.value"
+        formControlName="to"
+        (click)="toPicker.open()"
+        placeholder="Choose end date"
+        readonly
+      />
+      <mat-datepicker-toggle matIconSuffix [for]="toPicker" />
+      <mat-datepicker #toPicker />
+    </mat-form-field>
+
+    @if (auth.isAdmin()) {
+      <mat-checkbox formControlName="mineOnly">
+        My Orders Only
+      </mat-checkbox>
+    }
+
+    <div class="filter-actions">
+      @if (refreshing()) {
+        <mat-spinner diameter="18" />
+      }
+      <button mat-stroked-button type="button" (click)="resetFilters()">
+        Reset
+      </button>
+    </div>
+  </form>
+
+  @if (errorMessage()) {
+    <div class="card-pad">
+      <div class="alert alert-error">{{ errorMessage() }}</div>
+    </div>
+  }
+
+  @if (initialLoading()) {
+    <div class="loading-state">
+      <mat-spinner diameter="28" />
+      <span>Loading orders...</span>
+    </div>
+  } @else {
+    <div class="table-responsive" [class.is-refreshing]="refreshing()">
+      <table class="data-table responsive-cards">
+        <thead>
+          <tr>
+            <th>Order Number</th>
+            <th>Date</th>
+            @if (auth.isAdmin()) {
+              <th>Customer</th>
+            }
+            <th>Status</th>
+            <th>Item Count</th>
+            <th>Total Amount</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (order of orders(); track order.id) {
+            <tr>
+              <td data-label="Order #">
+                <button
+                  type="button"
+                  class="order-link"
+                  (click)="toggleExpand(order.id)"
+                >
+                  {{ order.order_number }}
+                </button>
+              </td>
+              <td data-label="Date">{{ order.created_at | date: 'medium' }}</td>
+              @if (auth.isAdmin()) {
+                <td data-label="Customer">{{ order.user_email || ('User #' + order.user_id) }}</td>
+              }
+              <td data-label="Status">
+                <app-order-status-badge [status]="order.status" />
+              </td>
+              <td data-label="Items">
+                <span>
+                  <strong>{{ order.item_count }}</strong>
+                  <span class="sub-count">({{ order.distinct_items_count }} SKU)</span>
+                </span>
+              </td>
+              <td data-label="Total"><strong>{{ order.total_amount | currency }}</strong></td>
+              <td data-label="Actions">
+                <div class="action-group">
+                  <button
+                    mat-stroked-button
+                    type="button"
+                    (click)="toggleExpand(order.id)"
+                  >
+                    {{ expandedOrderId() === order.id ? 'Hide' : 'Details' }}
+                  </button>
+                  @if (auth.isAdmin() && order.status === 'PENDING') {
+                    <button
+                      mat-flat-button
+                      color="primary"
+                      type="button"
+                      [disabled]="busyOrderId() === order.id"
+                      (click)="confirmOrder(order)"
+                    >
+                      Confirm
+                    </button>
+                  }
+                  @if (canCancel(order)) {
+                    <button
+                      mat-stroked-button
+                      color="warn"
+                      type="button"
+                      [disabled]="busyOrderId() === order.id"
+                      (click)="cancelOrder(order)"
+                    >
+                      {{ busyOrderId() === order.id ? 'Cancelling...' : 'Cancel' }}
+                    </button>
+                  }
+                </div>
+              </td>
+            </tr>
+            @if (expandedOrderId() === order.id) {
+              <tr class="details-row">
+                <td [attr.colspan]="auth.isAdmin() ? 7 : 6">
+                  <div class="items-panel">
+                    <div class="items-title">Order Line Items</div>
+                    <table class="mini-table">
+                      <thead>
+                        <tr>
+                          <th>SKU</th>
+                          <th>Product</th>
+                          <th>Qty</th>
+                          <th>Unit Price</th>
+                          <th>Line Total</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        @for (item of order.items; track item.id) {
+                          <tr>
+                            <td><code class="sku-code">{{ item.sku }}</code></td>
+                            <td>{{ item.product_name }}</td>
+                            <td>{{ item.quantity }}</td>
+                            <td>{{ item.unit_price | currency }}</td>
+                            <td>{{ item.line_total | currency }}</td>
+                          </tr>
+                        } @empty {
+                          <tr>
+                            <td colspan="5" class="empty-cell">No items on this order.</td>
+                          </tr>
+                        }
+                      </tbody>
+                    </table>
+                  </div>
+                </td>
+              </tr>
+            }
+          } @empty {
+            <tr>
+              <td [attr.colspan]="auth.isAdmin() ? 7 : 6" class="empty-cell">
+                No orders found matching your filters.
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+
+    <mat-paginator
+      [length]="pagination().total"
+      [pageIndex]="pagination().page - 1"
+      [pageSize]="pagination().limit"
+      [pageSizeOptions]="[5, 8, 10, 25]"
+      showFirstLastButtons
+      (page)="onPageChange($event)"
+    />
+  }
+</mat-card>

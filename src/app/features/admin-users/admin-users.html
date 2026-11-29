@@ -1,0 +1,81 @@
+<div class="page-header">
+  <div>
+    <h1 class="page-title">User Access Control (RBAC)</h1>
+    <p class="page-subtitle">
+      Manage VIEW and CREATE permissions for USER accounts.
+    </p>
+  </div>
+</div>
+
+<mat-card>
+  @if (loading()) {
+    <div class="loading-state">
+      <mat-spinner diameter="28" />
+      <span>Loading users...</span>
+    </div>
+  } @else {
+    <div class="table-responsive">
+      <table class="data-table responsive-cards">
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>Email</th>
+            <th>Role</th>
+            <th>Access</th>
+            <th>Created</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (user of users(); track user.id) {
+            <tr>
+              <td data-label="ID">#{{ user.id }}</td>
+              <td data-label="Email"><strong>{{ user.email }}</strong></td>
+              <td data-label="Role">
+                <span
+                  class="badge"
+                  [class.badge-primary]="user.role === 'ADMIN'"
+                  [class.badge-neutral]="user.role === 'USER'"
+                >
+                  {{ user.role }}
+                </span>
+              </td>
+              <td data-label="Access">
+                @if (user.role === 'ADMIN') {
+                  <span class="muted">Full Admin</span>
+                } @else {
+                  <span
+                    class="badge"
+                    [class.badge-confirmed]="user.access === 'CREATE'"
+                    [class.badge-pending]="user.access === 'VIEW'"
+                  >
+                    {{ user.access }}
+                  </span>
+                }
+              </td>
+              <td data-label="Created">{{ user.created_at | date: 'mediumDate' }}</td>
+              <td data-label="Action">
+                @if (user.role === 'USER') {
+                  <button
+                    mat-stroked-button
+                    type="button"
+                    [disabled]="updatingId() === user.id"
+                    (click)="toggleAccess(user)"
+                  >
+                    Switch to {{ user.access === 'CREATE' ? 'VIEW' : 'CREATE' }}
+                  </button>
+                } @else {
+                  <span class="muted">—</span>
+                }
+              </td>
+            </tr>
+          } @empty {
+            <tr>
+              <td colspan="6" class="empty-cell">No user accounts found.</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+</mat-card>

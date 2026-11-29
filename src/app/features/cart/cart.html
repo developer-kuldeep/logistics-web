@@ -1,0 +1,142 @@
+<div class="page-header">
+  <div>
+    <h1 class="page-title">Shopping Cart</h1>
+    <p class="page-subtitle">
+      Review selected SKUs and submit an order to reserve inventory.
+    </p>
+  </div>
+  <div class="header-actions">
+    <a mat-stroked-button routerLink="/products">Continue Browsing</a>
+  </div>
+</div>
+
+@if (errorMessage()) {
+  <div class="alert alert-error">{{ errorMessage() }}</div>
+}
+
+@if (cart.items().length === 0) {
+  <mat-card class="empty-state">
+    <p>Your cart is empty.</p>
+    <a mat-flat-button color="primary" routerLink="/products">Browse Products</a>
+  </mat-card>
+} @else {
+  <div class="cart-layout">
+    <mat-card>
+      <div class="table-responsive">
+        <table class="data-table responsive-cards">
+          <thead>
+            <tr>
+              <th>SKU</th>
+              <th>Product</th>
+              <th>Unit Price</th>
+              <th>Quantity</th>
+              <th>Subtotal</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (item of cart.items(); track item.product.id) {
+              <tr>
+                <td data-label="SKU"><code class="sku-code">{{ item.product.sku }}</code></td>
+                <td data-label="Product">
+                  <div>
+                    <strong>{{ item.product.name }}</strong>
+                    <div class="stock-note">Available stock: {{ item.product.stock_qty }}</div>
+                  </div>
+                </td>
+                <td data-label="Unit Price">{{ item.product.price | currency }}</td>
+                <td data-label="Quantity">
+                  <div class="qty-stepper">
+                    <button
+                      mat-icon-button
+                      type="button"
+                      aria-label="Decrease quantity"
+                      (click)="decrement(item.product.id, item.quantity)"
+                    >
+                      <mat-icon>remove</mat-icon>
+                    </button>
+                    <input
+                      type="number"
+                      class="qty-box"
+                      min="1"
+                      step="1"
+                      [max]="item.product.stock_qty"
+                      [value]="item.quantity"
+                      (keydown)="blockInvalidKey($event)"
+                      (change)="onQtyInput(item.product.id, $event, item.product.stock_qty)"
+                      (blur)="onQtyInput(item.product.id, $event, item.product.stock_qty)"
+                      aria-label="Item quantity"
+                    />
+                    <button
+                      mat-icon-button
+                      type="button"
+                      aria-label="Increase quantity"
+                      [disabled]="item.quantity >= item.product.stock_qty"
+                      (click)="increment(item.product.id, item.quantity)"
+                    >
+                      <mat-icon>add</mat-icon>
+                    </button>
+                  </div>
+                </td>
+                <td data-label="Subtotal"><strong>{{ item.product.price * item.quantity | currency }}</strong></td>
+                <td data-label="Action">
+                  <button
+                    mat-stroked-button
+                    color="warn"
+                    type="button"
+                    (click)="cart.removeProduct(item.product.id)"
+                  >
+                    Remove
+                  </button>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </mat-card>
+
+    <mat-card class="summary-card">
+      <div class="summary-body">
+        <h2 class="summary-title">Order Summary</h2>
+        <div class="summary-row">
+          <span>Distinct SKUs</span>
+          <strong>{{ cart.items().length }}</strong>
+        </div>
+        <div class="summary-row">
+          <span>Total Units</span>
+          <strong>{{ cart.itemCount() }}</strong>
+        </div>
+        <div class="summary-divider"></div>
+        <div class="summary-row summary-total">
+          <span>Total Amount</span>
+          <strong>{{ cart.totalAmount() | currency }}</strong>
+        </div>
+
+        <button
+          mat-flat-button
+          color="primary"
+          type="button"
+          class="full-width summary-btn"
+          [disabled]="submitting()"
+          (click)="placeOrder()"
+        >
+          @if (submitting()) {
+            <mat-spinner diameter="18" />
+          } @else {
+            <span>Create Order</span>
+          }
+        </button>
+        <button
+          mat-stroked-button
+          type="button"
+          class="full-width summary-btn"
+          [disabled]="submitting()"
+          (click)="cart.clear()"
+        >
+          Clear Cart
+        </button>
+      </div>
+    </mat-card>
+  </div>
+}
