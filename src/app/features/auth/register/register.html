@@ -1,0 +1,84 @@
+<div class="auth-page">
+  <mat-card class="auth-card">
+    <div class="auth-header">
+      <div class="brand-badge">NLD Logistics</div>
+      <h1>Create an account</h1>
+      <p>Register as a standard user or administrator.</p>
+    </div>
+
+    @if (errorMessage()) {
+      <div class="alert alert-error">{{ errorMessage() }}</div>
+    }
+
+    <form [formGroup]="form" (ngSubmit)="submit()" novalidate>
+      <mat-form-field appearance="outline" class="full-width">
+        <mat-label>Email Address</mat-label>
+        <input
+          matInput
+          type="email"
+          formControlName="email"
+          placeholder="operator@logistics.com"
+          autocomplete="email"
+        />
+        @if (form.controls.email.hasError('required')) {
+          <mat-error>Email is required.</mat-error>
+        } @else if (form.controls.email.hasError('email')) {
+          <mat-error>Please enter a valid email address.</mat-error>
+        }
+      </mat-form-field>
+
+      <mat-form-field appearance="outline" class="full-width">
+        <mat-label>Password</mat-label>
+        <input
+          matInput
+          type="password"
+          formControlName="password"
+          placeholder="Minimum 6 characters"
+          autocomplete="new-password"
+        />
+        @if (form.controls.password.hasError('required')) {
+          <mat-error>Password is required.</mat-error>
+        } @else if (form.controls.password.hasError('minlength')) {
+          <mat-error>Password must be at least 6 characters.</mat-error>
+        }
+      </mat-form-field>
+
+      <mat-form-field appearance="outline" class="full-width">
+        <mat-label>Role</mat-label>
+        <mat-select formControlName="role">
+          <mat-option value="USER">USER (Customer / Operator)</mat-option>
+          <mat-option value="ADMIN">ADMIN (Full Warehouse Control)</mat-option>
+        </mat-select>
+      </mat-form-field>
+
+      @if (form.controls.role.value === 'USER') {
+        <mat-form-field appearance="outline" class="full-width">
+          <mat-label>User Access Level</mat-label>
+          <mat-select formControlName="access">
+            <mat-option value="CREATE">CREATE (Can place & cancel orders)</mat-option>
+            <mat-option value="VIEW">VIEW (Read-only products & orders)</mat-option>
+          </mat-select>
+        </mat-form-field>
+      }
+
+      <button
+        mat-flat-button
+        color="primary"
+        type="submit"
+        class="full-width submit-btn"
+        [disabled]="loading()"
+      >
+        @if (loading()) {
+          <mat-spinner diameter="18" />
+        } @else {
+          <span>Register</span>
+        }
+      </button>
+    </form>
+
+    <div class="auth-footer">
+      Already have an account?
+      <a routerLink="/login">Sign in</a>
+    </div>
+  </mat-card>
+</div>

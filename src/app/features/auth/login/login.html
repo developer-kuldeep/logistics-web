@@ -1,0 +1,96 @@
+<div class="auth-page">
+  <mat-card class="auth-card">
+    <div class="auth-header">
+      <div class="brand-badge">NLD Logistics</div>
+      <h1>Sign in to your account</h1>
+      <p>Manage warehouse inventory, cart reservations, and dispatch orders.</p>
+    </div>
+
+    @if (errorMessage()) {
+      <div class="alert alert-error">{{ errorMessage() }}</div>
+    }
+
+    <form [formGroup]="form" (ngSubmit)="submit()" novalidate>
+      <mat-form-field appearance="outline" class="full-width">
+        <mat-label>Email Address</mat-label>
+        <input
+          matInput
+          type="email"
+          formControlName="email"
+          placeholder="you@logistics.com"
+          autocomplete="email"
+        />
+        @if (form.controls.email.hasError('required')) {
+          <mat-error>Email is required.</mat-error>
+        } @else if (form.controls.email.hasError('email')) {
+          <mat-error>Please enter a valid email address.</mat-error>
+        }
+      </mat-form-field>
+
+      <mat-form-field appearance="outline" class="full-width">
+        <mat-label>Password</mat-label>
+        <input
+          matInput
+          type="password"
+          formControlName="password"
+          placeholder="Minimum 6 characters"
+          autocomplete="current-password"
+        />
+        @if (form.controls.password.hasError('required')) {
+          <mat-error>Password is required.</mat-error>
+        } @else if (form.controls.password.hasError('minlength')) {
+          <mat-error>Password must be at least 6 characters.</mat-error>
+        }
+      </mat-form-field>
+
+      <button
+        mat-flat-button
+        color="primary"
+        type="submit"
+        class="full-width submit-btn"
+        [disabled]="loading()"
+      >
+        @if (loading()) {
+          <mat-spinner diameter="18" />
+        } @else {
+          <span>Sign In</span>
+        }
+      </button>
+    </form>
+
+    <div class="demo-box">
+      <div class="demo-title">Quick Demo Accounts (Seeded)</div>
+      <div class="demo-actions">
+        <button
+          mat-stroked-button
+          type="button"
+          [disabled]="loading()"
+          (click)="fillDemo('admin@logistics.com', 'Admin@123')"
+        >
+          Admin
+        </button>
+        <button
+          mat-stroked-button
+          type="button"
+          [disabled]="loading()"
+          (click)="fillDemo('user@logistics.com', 'User@123')"
+        >
+          User (CREATE)
+        </button>
+        <button
+          mat-stroked-button
+          type="button"
+          [disabled]="loading()"
+          (click)="fillDemo('viewer@logistics.com', 'Viewer@123')"
+        >
+          User (VIEW)
+        </button>
+      </div>
+    </div>
+
+    <div class="auth-footer">
+      Don't have an account?
+      <a routerLink="/register">Create an account</a>
+    </div>
+  </mat-card>
+</div>
